@@ -1,4 +1,4 @@
-name: Build 3D Models
+name: Build STEP and PNG with Sculta
 
 on:
   push:
@@ -8,11 +8,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: 取得專案程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Node.js 環境
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Run Sculta
+
+      - name: 執行 Sculta 產出 STEP 與 PNG
         run: |
           mkdir -p dist
-          npx -y sculta-3d --help
+          npx -y sculta-3d eval model.sculta --out dist/part.step --render dist/preview.png
+
+      - name: 上傳產出檔案供下載
+        uses: actions/upload-artifact@v4
+        with:
+          name: sculta-step-and-png
+          path: dist/
