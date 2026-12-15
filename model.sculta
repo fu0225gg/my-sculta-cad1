@@ -1,1 +1,53 @@
-flange = box(50, 30, 10) | cut(cyl(5, 20))
+// 公園遊具概念模型：2米高平台 + 爬梯 + 管狀溜滑梯 (單位: mm)
+
+// 1. 平台立柱 (4根 100x100mm 方管，總高 3000mm 含上方護欄高度)
+p1 = box(100, 100, 3000) | move(-550, -550, 1500)
+p2 = box(100, 100, 3000) | move(550, -550, 1500)
+p3 = box(100, 100, 3000) | move(-550, 550, 1500)
+p4 = box(100, 100, 3000) | move(550, 550, 1500)
+
+// 2. 2米高平台甲板 (1200x1200x50mm，頂面位於 Z=2000mm)
+deck = box(1200, 1200, 50) | move(0, 0, 1975)
+
+// 3. 平台四周安全護欄 (高度位於平台上方 950mm 處，即 Z=2950mm)
+// 後側完整橫桿 (Y = -550)
+rail_back_top = box(1100, 50, 50) | move(0, -550, 2950)
+rail_back_mid = box(1100, 50, 50) | move(0, -550, 2500)
+// 右側完整橫桿 (X = +550)
+rail_right_top = box(50, 1100, 50) | move(550, 0, 2950)
+rail_right_mid = box(50, 1100, 50) | move(550, 0, 2500)
+// 左側護欄留出爬梯入口 (X = -550)
+rail_left_top = box(50, 450, 50) | move(-550, -325, 2950)
+// 前側護欄留出滑梯入口 (Y = +550)
+rail_front_top = box(350, 50, 50) | move(-375, 550, 2950)
+
+// 4. 登高爬梯 (位於平台左側 X < -600，斜向連接地面至 Z=2000)
+ladder_side1 = box(50, 80, 2300) | rot(0, -30, 0) | move(-1150, 300, 1000)
+ladder_side2 = box(50, 80, 2300) | rot(0, -30, 0) | move(-1150, 550, 1000)
+step1 = box(120, 250, 30) | move(-1500, 425, 330)
+step2 = box(120, 250, 30) | move(-1320, 425, 660)
+step3 = box(120, 250, 30) | move(-1140, 425, 990)
+step4 = box(120, 250, 30) | move(-960, 425, 1320)
+step5 = box(120, 250, 30) | move(-780, 425, 1650)
+
+// 5. 管狀溜滑梯 (外徑 720mm，內徑 700mm，沿 Y 軸正向延伸)
+// 5a. 入口水平段 (銜接平台前緣 Y=600 至 Y=1000，管底貼齊平台 Z=2000)
+tube_in_outer = cyl(360, 450) | rot(-90, 0, 0) | move(150, 800, 2360)
+tube_in_inner = cyl(350, 460) | rot(-90, 0, 0) | move(150, 800, 2360)
+tube_in = tube_in_outer | cut(tube_in_inner)
+
+// 5b. 主傾斜滑道 (傾角約 35 度，由高處向下延伸)
+tube_main_outer = cyl(360, 2600) | rot(-55, 0, 0) | move(150, 2000, 1600)
+tube_main_inner = cyl(350, 2620) | rot(-55, 0, 0) | move(150, 2000, 1600)
+tube_main = tube_main_outer | cut(tube_main_inner)
+
+// 5c. 末端水平緩衝出口 (管底距地面約 250mm，位於 Y=3050 至 Y=3550)
+tube_out_outer = cyl(360, 550) | rot(-90, 0, 0) | move(150, 3250, 610)
+tube_out_inner = cyl(350, 560) | rot(-90, 0, 0) | move(150, 3250, 610)
+tube_out = tube_out_outer | cut(tube_out_inner)
+
+// 5d. 滑梯中段支撐柱 (確保懸空管段結構穩固)
+slide_support = cyl(50, 1400) | move(150, 2000, 700)
+
+// 合併所有遊具組件為單一實體模型
+playground = p1 | union(p2) | union(p3) | union(p4) | union(deck) | union(rail_back_top) | union(rail_back_mid) | union(rail_right_top) | union(rail_right_mid) | union(rail_left_top) | union(rail_front_top) | union(ladder_side1) | union(ladder_side2) | union(step1) | union(step2) | union(step3) | union(step4) | union(step5) | union(tube_in) | union(tube_main) | union(tube_out) | union(slide_support)
