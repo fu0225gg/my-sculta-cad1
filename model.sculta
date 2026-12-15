@@ -1,1 +1,1 @@
-box 50 30 10 -> fillet 2
+flange = box(50, 30, 10) | cut(cyl(5, 20))
